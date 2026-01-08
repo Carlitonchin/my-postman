@@ -5,44 +5,73 @@ interface ResponseStatusProps {
 }
 
 export function ResponseStatus({ response }: ResponseStatusProps) {
-  const getStatusColor = (status: number): string => {
-    if (status >= 200 && status < 300) return 'var(--success)';
-    if (status >= 300 && status < 400) return 'var(--accent)';
-    if (status >= 400 && status < 500) return 'var(--warning)';
-    if (status >= 500) return 'var(--error)';
-    return 'var(--text-secondary)';
+  const getStatusVariant = (status: number): 'success' | 'warning' | 'error' | 'info' => {
+    if (status >= 200 && status < 300) return 'success';
+    if (status >= 300 && status < 400) return 'info';
+    if (status >= 400 && status < 500) return 'warning';
+    if (status >= 500) return 'error';
+    return 'info';
   };
 
   const getStatusLabel = (status: number): string => {
-    if (status >= 200 && status < 300) return 'Success';
-    if (status >= 300 && status < 400) return 'Redirect';
-    if (status >= 400 && status < 500) return 'Client Error';
-    if (status >= 500) return 'Server Error';
-    return 'Unknown';
+    if (status >= 200 && status < 300) return 'OK';
+    if (status >= 300 && status < 400) return 'REDIRECT';
+    if (status >= 400 && status < 500) return 'CLIENT ERROR';
+    if (status >= 500) return 'SERVER ERROR';
+    return 'UNKNOWN';
   };
+
+  const variant = getStatusVariant(response.status);
+  const statusColor = {
+    success: 'var(--success)',
+    warning: 'var(--warning)',
+    error: 'var(--error)',
+    info: 'var(--info)',
+  }[variant];
 
   return (
     <div style={styles.container}>
       <div style={styles.statusRow}>
-        <div
-          style={{
-            ...styles.statusBadge,
-            backgroundColor: getStatusColor(response.status),
-          }}
-        >
-          <span style={styles.statusCode}>{response.status}</span>
-          <span style={styles.statusText}>{response.statusText}</span>
+        {/* Status Badge */}
+        <div className={`status-badge ${variant}`}>
+          <span className="status-dot" />
+          <span>{response.status}</span>
         </div>
-        <span style={styles.statusLabel}>{getStatusLabel(response.status)}</span>
+
+        {/* Status Label */}
+        <span style={{
+          ...styles.statusLabel,
+          color: statusColor,
+        }}>
+          {getStatusLabel(response.status)}
+        </span>
+
+        {/* Status Text */}
+        <span style={styles.statusText}>
+          {response.statusText}
+        </span>
+
         <div style={styles.spacer} />
-        <div style={styles.timeInfo}>
-          <span style={styles.timeLabel}>Time:</span>
-          <span style={styles.timeValue}>{response.timeElapsed}ms</span>
+
+        {/* Time Info */}
+        <div style={styles.metric}>
+          <span style={styles.metricIcon}>⏱</span>
+          <span style={styles.metricValue}>{response.timeElapsed}ms</span>
         </div>
-        <div style={styles.timeInfo}>
-          <span style={styles.timeLabel}>Size:</span>
-          <span style={styles.timeValue}>
-            {new Blob([response.body]).size} bytes
+
+        {/* Size Info */}
+        <div style={styles.metric}>
+          <span style={styles.metricIcon}>⚡</span>
+          <span style={styles.metricValue}>
+            {new Blob([response.body]).size} B
+          </span>
+        </div>
+
+        {/* Timestamp */}
+        <div style={styles.metric}>
+          <span style={styles.metricIcon}>◷</span>
+          <span style={styles.metricValue}>
+            {new Date(response.timestamp).toLocaleTimeString()}
           </span>
         </div>
       </div>
@@ -52,47 +81,48 @@ export function ResponseStatus({ response }: ResponseStatusProps) {
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    padding: '16px 20px',
-    borderBottom: '1px solid var(--border)',
+    padding: '14px 20px',
+    borderBottom: '1px solid var(--border-subtle)',
+    background: 'var(--bg-deep)',
   },
   statusRow: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
   },
-  statusBadge: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '6px 12px',
-    borderRadius: '4px',
-    fontWeight: 500,
-  },
-  statusCode: {
-    fontSize: '16px',
-    color: 'white',
+  statusLabel: {
+    fontSize: '11px',
+    fontWeight: 600,
+    fontFamily: 'var(--font-display)',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
   },
   statusText: {
-    fontSize: '14px',
-    color: 'rgba(255, 255, 255, 0.9)',
-  },
-  statusLabel: {
-    fontSize: '14px',
+    fontSize: '13px',
     color: 'var(--text-secondary)',
+    padding: '0 8px',
+    borderLeft: '1px solid var(--border-subtle)',
   },
   spacer: {
     flex: 1,
   },
-  timeInfo: {
+  metric: {
     display: 'flex',
-    gap: '4px',
-    fontSize: '13px',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '6px 10px',
+    background: 'var(--bg-card)',
+    border: '1px solid var(--border-default)',
+    borderRadius: 'var(--radius-sm)',
+    fontSize: '12px',
   },
-  timeLabel: {
-    color: 'var(--text-secondary)',
+  metricIcon: {
+    fontSize: '11px',
+    opacity: 0.7,
   },
-  timeValue: {
-    color: 'var(--text-primary)',
+  metricValue: {
+    fontFamily: 'var(--font-display)',
     fontWeight: 500,
+    color: 'var(--text-primary)',
   },
 };

@@ -21,7 +21,12 @@ export function ResponseBody({ response }: ResponseBodyProps) {
 
   const renderBody = () => {
     if (!response.body) {
-      return <div style={styles.emptyBody}>Empty response body</div>;
+      return (
+        <div style={styles.emptyBody}>
+          <span style={styles.emptyIcon}>∅</span>
+          <span>Empty response body</span>
+        </div>
+      );
     }
 
     // Try to parse as JSON for syntax highlighting
@@ -51,32 +56,41 @@ export function ResponseBody({ response }: ResponseBodyProps) {
 
   return (
     <div style={styles.container}>
+      {/* Tab Header */}
       <div style={styles.header}>
         <div style={styles.tabs}>
           <button
             onClick={() => setActiveTab('body')}
             style={{
               ...styles.tab,
-              ...(activeTab === 'body' ? styles.tabActive : {}),
+              ...(activeTab === 'body' ? styles.tabActive : styles.tabInactive),
             }}
           >
-            Body
+            <span style={styles.tabIcon}>⚡</span>
+            BODY
           </button>
           {isHtml && (
             <button
               onClick={() => setActiveTab('preview')}
               style={{
                 ...styles.tab,
-                ...(activeTab === 'preview' ? styles.tabActive : {}),
+                ...(activeTab === 'preview' ? styles.tabActive : styles.tabInactive),
               }}
             >
-              Preview
+              <span style={styles.tabIcon}>◐</span>
+              PREVIEW
             </button>
           )}
         </div>
-        <span style={styles.contentType}>{getContentType()}</span>
+
+        {/* Content Type Badge */}
+        <div style={styles.contentType}>
+          <span style={styles.contentTypeLabel}>TYPE</span>
+          <span style={styles.contentTypeValue}>{getContentType()}</span>
+        </div>
       </div>
 
+      {/* Content Area */}
       <div style={styles.content}>
         {activeTab === 'body' && renderBody()}
         {activeTab === 'preview' && isHtml && (
@@ -96,68 +110,104 @@ const styles: Record<string, React.CSSProperties> = {
   container: {
     display: 'flex',
     flexDirection: 'column',
-    flex: 1,
     overflow: 'hidden',
   },
   header: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '12px 20px',
-    backgroundColor: 'var(--bg-secondary)',
-    borderBottom: '1px solid var(--border)',
+    padding: '0 20px',
+    backgroundColor: 'var(--bg-deep)',
+    borderBottom: '1px solid var(--border-subtle)',
+    flexShrink: 0,
   },
   tabs: {
     display: 'flex',
-    gap: '4px',
+    gap: '2px',
   },
   tab: {
-    padding: '6px 12px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '12px 16px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: 'var(--text-secondary)',
+    borderBottom: '2px solid transparent',
     cursor: 'pointer',
-    fontSize: '13px',
-    borderRadius: '4px',
+    fontSize: '11px',
+    fontWeight: 600,
+    fontFamily: 'var(--font-display)',
+    letterSpacing: '0.1em',
+    transition: 'all 0.2s cubic-bezier(0.215, 0.61, 0.355, 1)',
+  },
+  tabInactive: {
+    color: 'var(--text-muted)',
+    borderBottomColor: 'transparent',
   },
   tabActive: {
-    backgroundColor: 'var(--bg-tertiary)',
-    color: 'var(--text-primary)',
+    color: 'var(--cyan-primary)',
+    borderBottomColor: 'var(--cyan-primary)',
+  },
+  tabIcon: {
+    fontSize: '12px',
+    opacity: 0.7,
   },
   contentType: {
-    fontSize: '12px',
-    color: 'var(--text-secondary)',
-    fontFamily: 'monospace',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '6px 12px',
+    background: 'var(--bg-card)',
+    border: '1px solid var(--border-default)',
+    borderRadius: 'var(--radius-sm)',
+  },
+  contentTypeLabel: {
+    fontSize: '10px',
+    fontWeight: 600,
+    fontFamily: 'var(--font-display)',
+    letterSpacing: '0.1em',
+    color: 'var(--text-muted)',
+  },
+  contentTypeValue: {
+    fontSize: '11px',
+    fontFamily: 'var(--font-display)',
+    color: 'var(--text-primary)',
   },
   content: {
-    flex: 1,
-    overflow: 'auto',
-    padding: '16px 20px',
+    padding: '16px',
   },
   codeBlock: {
     margin: 0,
-    padding: '16px',
-    backgroundColor: 'var(--bg-tertiary)',
-    border: '1px solid var(--border)',
-    borderRadius: '4px',
+    padding: '20px',
+    backgroundColor: 'var(--bg-deep)',
+    border: '1px solid var(--border-subtle)',
+    borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '13px',
-    fontFamily: 'monospace',
+    fontFamily: 'var(--font-display)',
+    lineHeight: '1.7',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
     overflow: 'auto',
   },
   emptyBody: {
-    color: 'var(--text-secondary)',
-    fontStyle: 'italic',
-    textAlign: 'center',
-    padding: '40px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '12px',
+    padding: '60px',
+    color: 'var(--text-muted)',
+    fontSize: '14px',
+  },
+  emptyIcon: {
+    fontSize: '48px',
+    opacity: 0.3,
   },
   iframe: {
     width: '100%',
     height: '100%',
-    border: '1px solid var(--border)',
-    borderRadius: '4px',
+    border: '1px solid var(--border-subtle)',
+    borderRadius: 'var(--radius-md)',
     backgroundColor: 'white',
   },
 };
