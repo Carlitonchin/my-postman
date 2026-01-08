@@ -6,7 +6,7 @@ export function RequestTabs() {
   return (
     <div style={styles.container}>
       <div style={styles.tabs}>
-        {state.requests.map((request, index) => {
+        {state.requests.map((request, _) => {
           const isActive = state.activeRequestId === request.id;
           return (
             <div
